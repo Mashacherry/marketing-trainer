@@ -1,465 +1,370 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Marketing Duolingo Trainer</title>
 <style>
-body{
-  font-family: Arial, sans-serif;
-  background:#f3f4f6;
-  margin:0;
-  padding:20px;
-}
-.container{
-  max-width:900px;
-  margin:auto;
-  background:white;
-  padding:24px;
-  border-radius:16px;
-  box-shadow:0 12px 40px rgba(0,0,0,0.08);
-}
-h1{margin-top:0}
-.topbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:15px;
-  font-weight:bold;
-  gap:10px;
-  flex-wrap:wrap;
-}
-.progress{
-  height:12px;
-  background:#e5e7eb;
-  border-radius:10px;
-  overflow:hidden;
-  margin-bottom:20px;
-}
-.progress-inner{
-  height:100%;
-  background:#22c55e;
-  width:0%;
-  transition:0.3s;
-}
-.card{
-  border:1px solid #ddd;
-  border-radius:14px;
-  padding:40px;
-  text-align:center;
-  font-size:28px;
-  min-height:120px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-input{
-  width:100%;
-  padding:12px;
-  margin-top:15px;
-  border-radius:8px;
-  border:1px solid #ccc;
-}
-.controls{
-  margin-top:20px;
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-}
-button{
-  padding:12px 18px;
-  border:none;
-  border-radius:10px;
-  background:#4f46e5;
-  color:white;
-  cursor:pointer;
-  font-size:16px;
-}
-button.secondary{
-  background:#e5e7eb;
-  color:#111;
-}
-button:disabled{
-  opacity:0.55;
-  cursor:not-allowed;
-}
-.result{
-  margin-top:12px;
-  font-weight:bold;
-  min-height:24px;
-}
-.hint{
-  margin-top:8px;
-  font-size:13px;
-  color:#6b7280;
-}
+  body{font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:20px}
+  .container{max-width:900px;margin:auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.08)}
+  h1{margin:0 0 14px 0}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;font-weight:bold;gap:10px;flex-wrap:wrap}
+  .progress{height:12px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:20px}
+  .progress-inner{height:100%;background:#22c55e;width:0%;transition:.3s}
+  .card{border:1px solid #ddd;border-radius:14px;padding:40px;text-align:center;font-size:28px;min-height:120px;display:flex;align-items:center;justify-content:center}
+  .controls{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+  button{padding:12px 18px;border:none;border-radius:10px;background:#4f46e5;color:#fff;cursor:pointer;font-size:16px}
+  button.secondary{background:#e5e7eb;color:#111}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .result{margin-top:12px;font-weight:bold;min-height:24px}
+  .hint{margin-top:8px;font-size:13px;color:#6b7280;line-height:1.35}
 </style>
 </head>
 <body>
 <div class="container">
-<h1>🎯 Marketing Duolingo Trainer</h1>
+  <h1>🎯 Marketing Duolingo Trainer</h1>
 
-<div class="topbar">
-<div>⭐ XP: <span id="xp">0</span></div>
-<div>✅ Правильно: <span id="correct">0</span>/<span id="answered">0</span></div>
-<div>🔥 Streak: <span id="streak">0</span></div>
-<div>❤️ Lives: <span id="lives">3</span></div>
-</div>
+  <div class="topbar">
+    <div>⭐ XP: <span id="xp">0</span></div>
+    <div>✅ Правильно: <span id="correct">0</span>/<span id="answered">0</span></div>
+    <div>🔥 Streak: <span id="streak">0</span></div>
+    <div>❤️ Lives: <span id="lives">3</span></div>
+  </div>
 
-<div class="progress"><div id="progressBar" class="progress-inner"></div></div>
+  <div class="progress"><div id="progressBar" class="progress-inner"></div></div>
 
-<div id="card" class="card">Нажми «Старт»</div>
-<input id="answerInput" placeholder="Введите расшифровку или формулу..." autocomplete="off" />
-<div id="result" class="result"></div>
-<div id="hintBox" class="hint"></div>
+  <div id="card" class="card">Нажми «Старт»</div>
+  <div id="result" class="result"></div>
 
-<div class="controls">
-<button id="btnStart" onclick="startLesson()">Старт</button>
-<button id="btnCheck" onclick="checkAnswer()" disabled>Проверить</button>
-<button id="btnShow" class="secondary" onclick="showAnswer()" disabled>Показать ответ</button>
-<button id="btnSkip" class="secondary" onclick="skip()" disabled>Пропустить</button>
-</div>
+  <!-- Варианты ответа (3 кнопки) -->
+  <div id="choices" class="controls" style="margin-top:10px"></div>
+
+  <div id="hintBox" class="hint"></div>
+
+  <div class="controls" style="margin-top:18px">
+    <button id="btnStart">Старт</button>
+    <button id="btnShow" class="secondary" disabled>Показать ответ</button>
+    <button id="btnSkip" class="secondary" disabled>Пропустить</button>
+  </div>
 </div>
 
 <script>
-/**
- * Duolingo-like тренажёр.
- * Основная ошибка была: обращение к shuffled[lessonIndex] при lessonIndex вне диапазона.
- * Фикс: защитные проверки в checkAnswer/skip/next + блокировка кнопок после окончания урока.
- */
+document.addEventListener('DOMContentLoaded', () => {
+  /* ================== ТЕСТ С ВЫБОРОМ ИЗ 3 ВАРИАНТОВ ================== */
 
-const data = [
-  /* ================= PERFORMANCE & UNIT ECONOMICS ================= */
-  {abbr:"CPL",answer:"стоимость лида",hint:"Формула: расходы / лиды. Используется для оценки цены заявки."},
-  {abbr:"CPA",answer:"стоимость действия",hint:"Формула: расходы / целевые действия. Используется для оценки цены действия и оптимизации целей."},
-  {abbr:"CPC",answer:"цена за клик",hint:"Формула: расход / клики. Используется для контроля стоимости трафика."},
-  {abbr:"CPM",answer:"цена за тысячу показов",hint:"Формула: расход / показы * 1000. Используется в медийной рекламе для сравнения охватных кампаний."},
-  {abbr:"CTR",answer:"кликабельность",hint:"Формула: клики / показы * 100%. Показывает привлекательность объявления и релевантность аудитории."},
-  {abbr:"CR",answer:"конверсия",hint:"Формула: конверсии / визиты * 100%. Показывает эффективность лендинга/воронки."},
-  {abbr:"ROAS",answer:"окупаемость рекламных расходов",hint:"Формула: доход / расход. Используется для оценки окупаемости рекламы по каналу/кампании."},
-  {abbr:"ROMI",answer:"возврат маркетинговых инвестиций",hint:"Формула: (доход − расход) / расход * 100%. Показывает прибыльность маркетинга."},
-  {abbr:"ROI",answer:"окупаемость инвестиций",hint:"Прибыль относительно вложений."},
-  {abbr:"CAC",answer:"стоимость привлечения клиента",hint:"Формула: расходы на привлечение / новые клиенты. Нужна для сравнения с LTV и расчёта unit-экономики."},
-  {abbr:"LTV",answer:"пожизненная ценность клиента",hint:"Сколько денег приносит клиент за всё время."},
-  {abbr:"AOV",answer:"средний чек",hint:"Формула: выручка / количество заказов. Используется для оценки доходности и прогнозов."},
-  {abbr:"ARPU",answer:"средний доход на пользователя",hint:"Используется в SaaS."},
-  {abbr:"UnitEconomics",answer:"юнит экономика",hint:"Формула (упрощённо): LTV / CAC. Используется, чтобы понять, масштабируем ли канал/продукт."},
-  {abbr:"ContributionMargin",answer:"маржинальность",hint:"Формула: (выручка − переменные расходы) / выручка * 100%. Используется для расчёта прибыли на заказ/клиента."},
+  const data = [
+    /* ================= PERFORMANCE & UNIT ECONOMICS ================= */
+    {abbr:"CPL",answer:"стоимость лида",hint:"Формула: расходы / лиды. Используется для оценки цены заявки."},
+    {abbr:"CPA",answer:"стоимость действия",hint:"Формула: расходы / целевые действия. Используется для оценки цены действия и оптимизации целей."},
+    {abbr:"CPC",answer:"цена за клик",hint:"Формула: расход / клики. Используется для контроля стоимости трафика."},
+    {abbr:"CPM",answer:"цена за тысячу показов",hint:"Формула: расход / показы * 1000. Используется в медийной рекламе для сравнения охватных кампаний."},
+    {abbr:"CTR",answer:"кликабельность",hint:"Формула: клики / показы * 100%. Показывает привлекательность объявления и релевантность аудитории."},
+    {abbr:"CR",answer:"конверсия",hint:"Формула: конверсии / визиты * 100%. Показывает эффективность лендинга/воронки."},
+    {abbr:"ROAS",answer:"окупаемость рекламных расходов",hint:"Формула: доход / расход. Используется для оценки окупаемости рекламы по каналу/кампании."},
+    {abbr:"ROMI",answer:"возврат маркетинговых инвестиций",hint:"Формула: (доход − расход) / расход * 100%. Показывает прибыльность маркетинга."},
+    {abbr:"ROI",answer:"окупаемость инвестиций",hint:"Формула: (прибыль / инвестиции) * 100%. Широкая метрика окупаемости."},
+    {abbr:"CAC",answer:"стоимость привлечения клиента",hint:"Формула: расходы на привлечение / новые клиенты. Нужна для сравнения с LTV и расчёта unit-экономики."},
+    {abbr:"LTV",answer:"пожизненная ценность клиента",hint:"Формула (вариант): ARPU * маржа * срок жизни. Показывает сколько приносит клиент за всё время."},
+    {abbr:"AOV",answer:"средний чек",hint:"Формула: выручка / количество заказов. Используется для оценки доходности и прогнозов."},
+    {abbr:"ARPU",answer:"средний доход на пользователя",hint:"Формула: выручка / активные пользователи. Часто в SaaS."},
+    {abbr:"ARPPU",answer:"средний доход на платящего пользователя",hint:"Формула: выручка / платящие пользователи. Для подписок и игр."},
+    {abbr:"UnitEconomics",answer:"юнит экономика",hint:"Формула (упрощённо): LTV / CAC. Используется, чтобы понять масштабируемость."},
+    {abbr:"ContributionMargin",answer:"вклад в маржу",hint:"Формула: (выручка − переменные расходы) / выручка * 100%. Прибыльность на юнит."},
+    {abbr:"Payback",answer:"срок окупаемости",hint:"Формула: CAC / маржинальная прибыль в период. Когда вернём вложения."},
 
-  /* ================= TARGETING & ADS ================= */
-  {abbr:"Retargeting",answer:"ретаргетинг",hint:"Повторный показ рекламы."},
-  {abbr:"Lookalike",answer:"похожие аудитории",hint:"Алгоритм ищет людей похожих на клиентов."},
-  {abbr:"GeoTarget",answer:"геотаргетинг",hint:"Показы по географии."},
-  {abbr:"DeviceTarget",answer:"таргетинг по устройствам",hint:"Desktop / Mobile сегментация."},
-  {abbr:"FrequencyCap",answer:"ограничение частоты",hint:"Сколько раз показывать рекламу."},
-  {abbr:"Bid",answer:"ставка",hint:"Цена за участие в аукционе."},
-  {abbr:"QualityScore",answer:"оценка качества объявления",hint:"Влияет на CPC."},
-  {abbr:"AdRank",answer:"рейтинг объявления",hint:"Определяет позицию в выдаче."},
-  {abbr:"Creative",answer:"креатив",hint:"Визуал или текст объявления."},
-  {abbr:"Prelander",answer:"прелендинг",hint:"Страница перед основной."},
+    /* ================= TARGETING & ADS ================= */
+    {abbr:"Retargeting",answer:"ретаргетинг",hint:"Показы тем, кто уже был на сайте/взаимодействовал. Для дожима."},
+    {abbr:"Lookalike",answer:"похожие аудитории",hint:"Алгоритм ищет людей похожих на ваших клиентов (seed)."},
+    {abbr:"GeoTarget",answer:"геотаргетинг",hint:"Показы по географии (город/район/радиус)."},
+    {abbr:"DeviceTarget",answer:"таргетинг по устройствам",hint:"Разделение показов на mobile/desktop и OS."},
+    {abbr:"FrequencyCap",answer:"ограничение частоты",hint:"Ограничивает показы одному пользователю за период."},
+    {abbr:"Bid",answer:"ставка",hint:"Цена, с которой участвуете в аукционе показов/кликов."},
+    {abbr:"QualityScore",answer:"оценка качества объявления",hint:"Оценка релевантности/CTR/лендинга. Влияет на цену."},
+    {abbr:"AdRank",answer:"рейтинг объявления",hint:"Показатель, который определяет позицию в аукционе."},
+    {abbr:"Creative",answer:"креатив",hint:"Визуал/видео/текст, который видит пользователь."},
+    {abbr:"Prelander",answer:"прелендинг",hint:"Промежуточная страница перед основной для прогрева."},
+    {abbr:"Landing",answer:"посадочная страница",hint:"Страница, куда ведёт реклама и где происходит конверсия."},
 
-  /* ================= YANDEX DIRECT / PPC ================= */
-  {abbr:"BroadMatch",answer:"широкое соответствие",hint:"Максимальный охват запросов."},
-  {abbr:"PhraseMatch",answer:"фразовое соответствие",hint:"Контроль ключевых фраз."},
-  {abbr:"ExactMatch",answer:"точное соответствие",hint:"Показы только по точному запросу."},
-  {abbr:"Negative",answer:"минус слова",hint:"Исключение нерелевантных запросов."},
-  {abbr:"BrandTraffic",answer:"брендовый трафик",hint:"Запросы с названием бренда."},
-  {abbr:"NonBrand",answer:"небрендовый трафик",hint:"Поиск новых клиентов."},
-  {abbr:"Dayparting",answer:"расписание показов",hint:"Показы по времени суток."},
+    /* ================= YANDEX DIRECT / PPC ================= */
+    {abbr:"BroadMatch",answer:"широкое соответствие",hint:"Показы по широкому набору запросов (охват > точность)."},
+    {abbr:"PhraseMatch",answer:"фразовое соответствие",hint:"Показы по запросам с заданной фразой (контроль)."},
+    {abbr:"ExactMatch",answer:"точное соответствие",hint:"Показы только по максимально точному запросу."},
+    {abbr:"Negative",answer:"минус слова",hint:"Исключают нерелевантные запросы и экономят бюджет."},
+    {abbr:"BrandTraffic",answer:"брендовый трафик",hint:"Запросы с названием бренда. Обычно дешевле и конвертит выше."},
+    {abbr:"NonBrand",answer:"небрендовый трафик",hint:"Запросы без бренда. Поиск новых клиентов."},
+    {abbr:"Dayparting",answer:"расписание показов",hint:"Показы по времени суток/дням недели (когда конвертит лучше)."},
 
-  /* ================= SEO ================= */
-  {abbr:"SEO",answer:"поисковая оптимизация",hint:"Рост позиций сайта в поиске."},
-  {abbr:"SERP",answer:"страница результатов поиска",hint:"Выдача поисковой системы."},
-  {abbr:"MetaTags",answer:"мета теги",hint:"Title и Description."},
-  {abbr:"Snippet",answer:"сниппет",hint:"Карточка сайта в поиске."},
-  {abbr:"Keywords",answer:"ключевые слова",hint:"Запросы пользователей."},
-  {abbr:"Organic",answer:"органический трафик",hint:"Бесплатные переходы."},
-  {abbr:"TechnicalSEO",answer:"техническое seo",hint:"Скорость и индексация."},
+    /* ================= SEO ================= */
+    {abbr:"SEO",answer:"поисковая оптимизация",hint:"Рост видимости и позиций сайта в поиске без оплаты за клик."},
+    {abbr:"SERP",answer:"страница выдачи",hint:"Страница результатов поиска по запросу."},
+    {abbr:"MetaTags",answer:"мета теги",hint:"Title/Description для сниппета и релевантности."},
+    {abbr:"Snippet",answer:"сниппет",hint:"Блок результата в поиске (заголовок/описание/ссылки)."},
+    {abbr:"Keywords",answer:"ключевые слова",hint:"Поисковые запросы пользователей, под которые делаем страницы."},
+    {abbr:"Organic",answer:"органический трафик",hint:"Переходы из поиска без прямой оплаты за клик."},
+    {abbr:"TechnicalSEO",answer:"техническое seo",hint:"Индексация, скорость, ошибки, структура, каноникал, sitemap."},
 
-  /* ================= ATTRIBUTION ================= */
-  {abbr:"Attribution",answer:"модель атрибуции",hint:"Распределение ценности каналов."},
-  {abbr:"LastClick",answer:"последний клик",hint:"Вся ценность последнему каналу."},
-  {abbr:"FirstClick",answer:"первый клик",hint:"Ценность первому касанию."},
-  {abbr:"MultiTouch",answer:"мультиканальная атрибуция",hint:"Распределение между каналами."},
-  {abbr:"ViewThrough",answer:"конверсия без клика",hint:"Пользователь увидел рекламу."},
-  {abbr:"Assisted",answer:"ассоциированные конверсии",hint:"Помогающие каналы."},
+    /* ================= ATTRIBUTION ================= */
+    {abbr:"Attribution",answer:"модель атрибуции",hint:"Правило, как распределяем ценность конверсии между каналами."},
+    {abbr:"LastClick",answer:"атрибуция по последнему клику",hint:"100% ценности получает последний канал перед конверсией."},
+    {abbr:"FirstClick",answer:"атрибуция по первому клику",hint:"100% ценности получает первый контакт."},
+    {abbr:"MultiTouch",answer:"мультиканальная атрибуция",hint:"Ценность делится между несколькими касаниями."},
+    {abbr:"ViewThrough",answer:"конверсия по просмотру",hint:"Конверсия после просмотра рекламы без клика."},
+    {abbr:"Assisted",answer:"ассоциированные конверсии",hint:"Каналы, которые помогали, но не были последним кликом."},
 
-  /* ================= ANALYTICS ================= */
-  {abbr:"UTM",answer:"utm метки",hint:"Отслеживание источников."},
-  {abbr:"Pixel",answer:"пиксель отслеживания",hint:"Передача событий."},
-  {abbr:"ServerSide",answer:"серверный трекинг",hint:"Передача данных без браузера."},
-  {abbr:"CAPI",answer:"api конверсий",hint:"Серверная отправка событий."},
-  {abbr:"DataLayer",answer:"слой данных",hint:"Используется в GTM."},
-  {abbr:"Event",answer:"событие аналитики",hint:"Действие пользователя."},
-  {abbr:"Goal",answer:"цель аналитики",hint:"Конверсионное действие."},
+    /* ================= ANALYTICS ================= */
+    {abbr:"UTM",answer:"utm метки",hint:"Параметры в ссылке для отслеживания источника/кампании."},
+    {abbr:"Pixel",answer:"пиксель отслеживания",hint:"Код на сайте, фиксирует события и аудитории для рекламы."},
+    {abbr:"ServerSide",answer:"серверный трекинг",hint:"Передача событий с сервера, меньше потерь из-за браузера."},
+    {abbr:"CAPI",answer:"api конверсий",hint:"Серверная отправка событий в рекламные системы."},
+    {abbr:"DataLayer",answer:"слой данных",hint:"Структура данных для GTM/аналитики (события, параметры)."},
+    {abbr:"Event",answer:"событие",hint:"Действие пользователя (клик, отправка формы, просмотр)."},
+    {abbr:"Goal",answer:"цель",hint:"Сконфигурированное конверсионное событие в аналитике."},
 
-  /* ================= FUNNEL ================= */
-  {abbr:"Funnel",answer:"маркетинговая воронка",hint:"Путь клиента."},
-  {abbr:"TOFU",answer:"верх воронки",hint:"Этап знакомства."},
-  {abbr:"MOFU",answer:"середина воронки",hint:"Прогрев."},
-  {abbr:"BOFU",answer:"низ воронки",hint:"Покупка."},
-  {abbr:"LeadMagnet",answer:"лид магнит",hint:"Бесплатная ценность за контакт."},
+    /* ================= FUNNEL ================= */
+    {abbr:"Funnel",answer:"маркетинговая воронка",hint:"Путь пользователя: показ → клик → лид → продажа."},
+    {abbr:"TOFU",answer:"верх воронки",hint:"Охват/узнаваемость/первичный интерес."},
+    {abbr:"MOFU",answer:"середина воронки",hint:"Прогрев, доверие, сравнение, лид-магниты."},
+    {abbr:"BOFU",answer:"низ воронки",hint:"Дожим, заявки, продажи, ремаркетинг."},
+    {abbr:"LeadMagnet",answer:"лид магнит",hint:"Ценность за контакт (чек-лист, консультация, скидка)."},
 
-  /* ================= RESEARCH ================= */
-  {abbr:"JTBD",answer:"работа которую нужно выполнить",hint:"Подход к пониманию мотивации клиента."},
-  {abbr:"CustDev",answer:"исследование клиентов",hint:"Интервью и гипотезы."},
-  {abbr:"Persona",answer:"портрет клиента",hint:"Описание сегмента аудитории."},
-  {abbr:"CJM",answer:"карта пути клиента",hint:"Все точки контакта."},
-  {abbr:"SWOT",answer:"свот анализ",hint:"Сильные и слабые стороны."},
-  {abbr:"PEST",answer:"пест анализ",hint:"Факторы внешней среды."},
+    /* ================= RESEARCH ================= */
+    {abbr:"JTBD",answer:"работа которую нужно выполнить",hint:"Метод: покупают не продукт, а решение задачи/ситуации."},
+    {abbr:"CustDev",answer:"исследование клиентов",hint:"Интервью для проверки гипотез, боли, мотивации."},
+    {abbr:"Persona",answer:"персона",hint:"Собирательный портрет сегмента (цели, боли, возражения)."},
+    {abbr:"CJM",answer:"карта пути клиента",hint:"Точки контакта и эмоции клиента на пути к покупке."},
+    {abbr:"SWOT",answer:"свот анализ",hint:"Сильные/слабые стороны, возможности/угрозы."},
+    {abbr:"PEST",answer:"пест анализ",hint:"Политика, экономика, общество, технологии — внешняя среда."},
 
-  /* ================= BRAND & CONTENT ================= */
-  {abbr:"SMM",answer:"маркетинг в соцсетях",hint:"Продвижение через соцсети."},
-  {abbr:"UGC",answer:"контент пользователей",hint:"Отзывы и реальные фото."},
-  {abbr:"ToneOfVoice",answer:"тон коммуникации",hint:"Стиль общения бренда."},
-  {abbr:"USP",answer:"уникальное торговое предложение",hint:"Главное отличие бренда."},
-  {abbr:"Positioning",answer:"позиционирование",hint:"Как бренд воспринимается."},
+    /* ================= BRAND & CONTENT ================= */
+    {abbr:"SMM",answer:"маркетинг в соцсетях",hint:"Контент/комьюнити/продвижение в соцсетях."},
+    {abbr:"UGC",answer:"контент пользователей",hint:"Отзывы, фото/видео клиентов, повышают доверие."},
+    {abbr:"ToneOfVoice",answer:"тон коммуникации",hint:"Как бренд говорит: стиль, лексика, эмоция."},
+    {abbr:"USP",answer:"уникальное торговое предложение",hint:"Главная выгода/отличие, почему выбирают вас."},
+    {abbr:"Positioning",answer:"позиционирование",hint:"Образ бренда в голове клиента относительно конкурентов."},
 
-  /* ================= CRM & SALES ================= */
-  {abbr:"CRM",answer:"система управления клиентами",hint:"Хранит сделки и лиды."},
-  {abbr:"MQL",answer:"маркетинговый лид",hint:"Подходит по критериям маркетинга."},
-  {abbr:"SQL",answer:"лид готовый к продаже",hint:"Подтверждён отделом продаж."},
-  {abbr:"Pipeline",answer:"воронка продаж",hint:"Этапы сделки."},
-  {abbr:"Churn",answer:"отток клиентов",hint:"Процент ушедших пользователей."},
-  {abbr:"NPS",answer:"индекс лояльности",hint:"Готовность рекомендовать."}
-];
+    /* ================= CRM & SALES ================= */
+    {abbr:"CRM",answer:"система управления клиентами",hint:"Управление лидами/сделками, сегментация, коммуникации."},
+    {abbr:"MQL",answer:"маркетинговый квалифицированный лид",hint:"Лид соответствует критериям маркетинга (качество/интерес)."},
+    {abbr:"SQL",answer:"квалифицированный лид для продаж",hint:"Лид готов к контакту отдела продаж."},
+    {abbr:"Pipeline",answer:"воронка продаж",hint:"Этапы сделки в CRM от лида до оплаты."},
+    {abbr:"NPS",answer:"индекс лояльности",hint:"Оценка готовности рекомендовать (промоутеры − критики)."}
+  ];
 
-let xp = Number(localStorage.getItem('xp') || 0);
-let correctCount = Number(localStorage.getItem('correctCount') || 0);
-let answeredCount = Number(localStorage.getItem('answeredCount') || 0);
-let streak = 0;
-let lives = 3;
-let lessonIndex = 0;
-let revealedThisCard = false;
-let shuffled = [];
-let lessonActive = false;
-let nextTimerId = null;
+  // ====== Ожидаемое поведение (проверь): кликаешь по одному из 3 вариантов → сразу проверка → следующий вопрос через ~700мс.
+  // Если хочешь другое (например «подтвердить ответ» отдельной кнопкой) — скажи, поменяю.
 
-const elXp = document.getElementById('xp');
-const elCorrect = document.getElementById('correct');
-const elAnswered = document.getElementById('answered');
-const elStreak = document.getElementById('streak');
-const elLives = document.getElementById('lives');
-const elCard = document.getElementById('card');
-const elInput = document.getElementById('answerInput');
-const elResult = document.getElementById('result');
-const elProgress = document.getElementById('progressBar');
-const btnCheck = document.getElementById('btnCheck');
-const btnShow = document.getElementById('btnShow');
-const btnSkip = document.getElementById('btnSkip');
-
-function updateTop(){
-  elXp.textContent = xp;
-  elCorrect.textContent = correctCount;
-  elAnswered.textContent = answeredCount;
-  elStreak.textContent = streak;
-  elLives.textContent = lives;
-}
-
-function setControlsEnabled(enabled){
-  btnCheck.disabled = !enabled;
-  btnShow.disabled = !enabled;
-  btnSkip.disabled = !enabled;
-  elInput.disabled = !enabled;
-}
-
-function shuffle(arr){
-  // достаточно для тренажёра
-  return [...arr].sort(() => Math.random() - 0.5);
-}
-
-function normalize(text){
-  return String(text || '')
-    .toLowerCase()
-    .replace(/[^a-zа-я0-9 ]/gi,'')
-    .replace(/\s+/g,' ')
-    .trim();
-}
-
-function clearNextTimer(){
-  if(nextTimerId !== null){
-    clearTimeout(nextTimerId);
-    nextTimerId = null;
-  }
-}
-
-function finishLesson(message){
-  lessonActive = false;
-  clearNextTimer();
-  setControlsEnabled(false);
-  elCard.textContent = message;
-  elProgress.style.width = '100%';
-  localStorage.setItem('xp', String(xp));
-  localStorage.setItem('correctCount', String(correctCount));
-  localStorage.setItem('answeredCount', String(answeredCount));
-  updateTop();
-}
-
-function startLesson(){
-  shuffled = shuffle(data);
-  lessonIndex = 0;
-  lives = 3;
-  streak = 0;
-  lessonActive = true;
-  clearNextTimer();
-  setControlsEnabled(true);
-  next();
-  updateTop();
-  elInput.focus();
-}
-
-function next(){
-  if(!lessonActive){
-    return;
-  }
-  if(lessonIndex < 0) lessonIndex = 0;
-
-  if(lessonIndex >= shuffled.length){
-    finishLesson('🏆 Урок завершён! Нажми «Старт», чтобы повторить.');
-    return;
-  }
-
-  revealedThisCard = false;
-  elInput.value = '';
-  elResult.textContent = '';
-  elResult.style.color = '';
-
-  const current = shuffled[lessonIndex];
-  if(!current){
-    finishLesson('⚠️ Ошибка данных урока. Нажми «Старт» ещё раз.');
-    return;
-  }
-
-  elCard.textContent = current.abbr;
+  // ====== DOM refs (защитно) ======
+  const elXp = document.getElementById('xp');
+  const elCorrect = document.getElementById('correct');
+  const elAnswered = document.getElementById('answered');
+  const elStreak = document.getElementById('streak');
+  const elLives = document.getElementById('lives');
+  const elCard = document.getElementById('card');
+  const elResult = document.getElementById('result');
+  const elProgress = document.getElementById('progressBar');
+  const choicesBox = document.getElementById('choices');
   const hintBox = document.getElementById('hintBox');
-  if(hintBox){ hintBox.textContent = 'Подсказка: ' + (current.hint || ''); }
+  const btnStart = document.getElementById('btnStart');
+  const btnShow = document.getElementById('btnShow');
+  const btnSkip = document.getElementById('btnSkip');
 
-  elProgress.style.width = ((lessonIndex / shuffled.length) * 100) + '%';
-}
-
-function checkAnswer(){
-  if(!lessonActive) return;
-  if(lives <= 0){
-    finishLesson('💀 Жизни закончились. Нажми «Старт», чтобы начать заново.');
-    return;
-  }
-  if(lessonIndex >= shuffled.length){
-    finishLesson('🏆 Урок уже завершён! Нажми «Старт», чтобы повторить.');
+  // Если что-то не найдено — покажем понятную ошибку на странице.
+  const required = [elXp, elCorrect, elAnswered, elStreak, elLives, elCard, elResult, elProgress, choicesBox, hintBox, btnStart, btnShow, btnSkip];
+  if (required.some(x => !x)) {
+    // eslint-disable-next-line no-alert
+    alert('Ошибка: не найдены элементы интерфейса. Проверь, что IDs в HTML совпадают со скриптом.');
     return;
   }
 
-  const input = normalize(elInput.value);
-  if(input.length < 2) return;
+  // ====== State ======
+  let xp = Number(localStorage.getItem('xp') || 0);
+  let correctCount = Number(localStorage.getItem('correctCount') || 0);
+  let answeredCount = Number(localStorage.getItem('answeredCount') || 0);
 
-  const current = shuffled[lessonIndex];
-  if(!current){
-    finishLesson('⚠️ Ошибка данных урока. Нажми «Старт» ещё раз.');
-    return;
-  }
+  let streak = 0;
+  let lives = 3;
+  let lessonIndex = 0;
+  let shuffled = [];
+  let lessonActive = false;
+  let revealedThisCard = false;
+  let lock = false; // чтобы не кликали по нескольким вариантам подряд
 
-  answeredCount += 1;
-  const correct = normalize(current.answer);
-
-  if(correct.includes(input)){
-    if(revealedThisCard){
-      elResult.textContent = '✅ Верно (после подсказки) +0 XP';
-    } else {
-      xp += 10;
-      correctCount += 1;
-      streak += 1;
-      elResult.textContent = '✅ Верно +10 XP';
+  // ====== Helpers ======
+  function shuffle(arr){
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
     }
-    elResult.style.color = 'green';
-    lessonIndex += 1;
-  } else {
-    lives -= 1;
-    streak = 0;
-    elResult.textContent = '❌ Неверно. Правильный ответ: ' + current.answer + '. ' + (current.hint ? ('(' + current.hint + ')') : '');
-    elResult.style.color = 'red';
+    return a;
+  }
 
-    if(lives <= 0){
-      updateTop();
-      finishLesson('💀 Жизни закончились. Нажми «Старт», чтобы начать заново.');
+  function updateTop(){
+    elXp.textContent = String(xp);
+    elCorrect.textContent = String(correctCount);
+    elAnswered.textContent = String(answeredCount);
+    elStreak.textContent = String(streak);
+    elLives.textContent = String(lives);
+  }
+
+  function persist(){
+    localStorage.setItem('xp', String(xp));
+    localStorage.setItem('correctCount', String(correctCount));
+    localStorage.setItem('answeredCount', String(answeredCount));
+  }
+
+  function setControlsEnabled(enabled){
+    btnShow.disabled = !enabled;
+    btnSkip.disabled = !enabled;
+  }
+
+  function finishLesson(message){
+    lessonActive = false;
+    lock = false;
+    setControlsEnabled(false);
+    choicesBox.innerHTML = '';
+    elResult.textContent = '';
+    hintBox.textContent = '';
+    elCard.textContent = message;
+    elProgress.style.width = '100%';
+    persist();
+    updateTop();
+  }
+
+  function uniqueWrongAnswers(correctItem){
+    // берём 2 неправильных, но следим, чтобы answer не совпадал с правильным и друг с другом
+    const seen = new Set([correctItem.answer]);
+    const pool = shuffle(data.filter(d => d.abbr !== correctItem.abbr));
+    const wrong = [];
+    for (const it of pool) {
+      if (!seen.has(it.answer)) {
+        wrong.push(it);
+        seen.add(it.answer);
+      }
+      if (wrong.length === 2) break;
+    }
+    // если словарь маленький и не нашли 2 уникальных — добьём хоть чем-то
+    while (wrong.length < 2 && pool.length) wrong.push(pool[wrong.length]);
+    return wrong;
+  }
+
+  function buildChoices(correctItem){
+    const wrong = uniqueWrongAnswers(correctItem);
+    const variants = shuffle([correctItem, ...wrong]);
+    choicesBox.innerHTML = '';
+
+    for (const v of variants){
+      const btn = document.createElement('button');
+      btn.className = 'secondary';
+      btn.type = 'button';
+      btn.textContent = v.answer;
+      btn.addEventListener('click', () => chooseAnswer(v, correctItem));
+      choicesBox.appendChild(btn);
+    }
+  }
+
+  function render(){
+    if (!lessonActive) return;
+
+    if (lessonIndex >= shuffled.length){
+      finishLesson('🏆 Урок завершён! Нажми «Старт», чтобы повторить.');
       return;
     }
+
+    lock = false;
+    revealedThisCard = false;
+    elResult.textContent = '';
+    elResult.style.color = '';
+
+    const current = shuffled[lessonIndex];
+    elCard.textContent = current.abbr;
+    hintBox.textContent = 'Подсказка: ' + (current.hint || '');
+
+    buildChoices(current);
+    elProgress.style.width = ((lessonIndex / shuffled.length) * 100) + '%';
+
+    setControlsEnabled(true);
   }
+
+  function chooseAnswer(selected, correctItem){
+    if (!lessonActive || lock) return;
+    lock = true;
+
+    answeredCount += 1;
+
+    const isCorrect = selected.answer === correctItem.answer;
+
+    if (isCorrect){
+      if (!revealedThisCard){
+        xp += 10;
+        correctCount += 1;
+        streak += 1;
+        elResult.textContent = '✅ Верно +10 XP';
+      } else {
+        elResult.textContent = '✅ Верно (после подсказки)';
+      }
+      elResult.style.color = 'green';
+      lessonIndex += 1;
+    } else {
+      lives -= 1;
+      streak = 0;
+      elResult.textContent = '❌ Неверно. Ответ: ' + correctItem.answer;
+      elResult.style.color = 'red';
+
+      if (lives <= 0){
+        updateTop();
+        finishLesson('💀 Жизни закончились. Нажми «Старт», чтобы начать заново.');
+        return;
+      }
+    }
+
+    updateTop();
+    persist();
+    setTimeout(render, 700);
+  }
+
+  function startLesson(){
+    if (data.length < 3){
+      finishLesson('⚠️ Слишком мало вопросов в словаре (нужно минимум 3).');
+      return;
+    }
+    shuffled = shuffle(data);
+    lessonIndex = 0;
+    lives = 3;
+    streak = 0;
+    lessonActive = true;
+    render();
+    updateTop();
+  }
+
+  function showAnswer(){
+    if (!lessonActive) return;
+    const current = shuffled[lessonIndex];
+    if (!current) return;
+    revealedThisCard = true;
+    elResult.textContent = '📌 Ответ: ' + current.answer + (current.hint ? ('. ' + current.hint) : '');
+    elResult.style.color = '#111';
+  }
+
+  function skip(){
+    if (!lessonActive || lock) return;
+    lessonIndex += 1;
+    render();
+  }
+
+  // ====== Wire up buttons ======
+  btnStart.addEventListener('click', startLesson);
+  btnShow.addEventListener('click', showAnswer);
+  btnSkip.addEventListener('click', skip);
+
+  // ====== Minimal tests (console) ======
+  // Не "тест-раннер", но помогает ловить регрессии при правках.
+  console.assert(data.length >= 3, 'data должен содержать минимум 3 элемента');
+  console.assert(data.every(d => d.abbr && d.answer), 'у каждого элемента должны быть abbr и answer');
 
   updateTop();
-  clearNextTimer();
-  nextTimerId = setTimeout(next, 650);
-}
-
-function skip(){
-  if(!lessonActive) return;
-  if(lessonIndex >= shuffled.length){
-    finishLesson('🏆 Урок уже завершён! Нажми «Старт», чтобы повторить.');
-    return;
-  }
-  lessonIndex += 1;
-  next();
-}
-
-function showAnswer(){
-  if(!lessonActive) return;
-  if(lessonIndex >= shuffled.length) return;
-  const current = shuffled[lessonIndex];
-  if(!current) return;
-
-  revealedThisCard = true;
-  elResult.textContent = '📌 Ответ: ' + current.answer + '. ' + (current.hint ? ('Подсказка: ' + current.hint) : '');
-  elResult.style.color = '#111';
-}
-
-// Enter = проверить
-elInput.addEventListener('keydown', (e) => {
-  if(e.key === 'Enter'){
-    e.preventDefault();
-    checkAnswer();
-  }
+  setControlsEnabled(false);
 });
-
-// Инициализация UI
-updateTop();
-setControlsEnabled(false);
-
-/**
- * Мини-тесты (без внешних библиотек)
- * Цель: поймать регрессии типа "Cannot read properties of undefined".
- */
-(function runTests(){
-  const tests = [];
-  const assert = (name, fn) => tests.push({name, fn});
-
-  assert('checkAnswer() не падает до старта', () => {
-    checkAnswer();
-  });
-
-  assert('skip() не падает до старта', () => {
-    skip();
-  });
-
-  assert('после завершения урока checkAnswer/skip не падают', () => {
-    startLesson();
-    // принудительно завершаем
-    lessonIndex = shuffled.length;
-    next();
-    checkAnswer();
-    skip();
-  });
-
-  let passed = 0;
-  for(const t of tests){
-    try{
-      t.fn();
-      passed++;
-    }catch(err){
-      console.error('TEST FAIL:', t.name, err);
-    }
-  }
-  if(passed === tests.length){
-    console.log('All tests passed:', passed);
-  }
-})();
 </script>
 </body>
 </html>
